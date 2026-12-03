@@ -2,7 +2,7 @@
 
 The compiler turns internal project state into one natural-language Seedance prompt for the current clip only. JSON or YAML can organize planning, but the final prompt sent to Seedance stays readable prose unless the user explicitly asks for structured output.
 
-Before compilation, load the [Director's Read](directors-read.md). Narrative, story, and performance clips persist the complete canonical internal read, evidence-bearing detail provenance, explicit value endpoints, and prompt carriers in `authoring_state`. `source_bound` requires a registered exact source locator; `authored_choice` requires a null source. Non-narrative utility, product-only, abstract, VFX, or ambient clips persist exactly the two-line utility intent and refusal. The handoff never substitutes a reduced taxonomy for the canonical record.
+Before compilation, load the [Director's Read](directors-read.md). Clips classified in the narrative lane persist the complete canonical internal read, evidence-bearing detail provenance, explicit value endpoints, and prompt carriers in `authoring_state`. `source_bound` requires a registered exact source locator; `authored_choice` requires a null source. Observation/performance without a dramatic story turn and utility clips use the non_narrative lane and persist exactly the two-line utility intent and refusal. The handoff never substitutes a reduced taxonomy for the canonical record.
 
 ## Inputs
 
@@ -29,6 +29,10 @@ Before compilation, load the [Director's Read](directors-read.md). Narrative, st
 8. Light, environment, style, and audio: include only state-critical or intent-critical clauses.
 9. Exclusions: completed beats and reserved future beats.
 10. Endpoint: the completed state this clip must reach.
+
+## Shot Blocks on Seedance 2.0
+
+When the current clip contract's shot structure is `dense_multishot`, compile numbered shot blocks in event order (镜头1 / Shot 1, then 镜头2 / Shot 2), each in the official block order: camera move or cut type, subject action and expression, position or space change, audio. Write the cut in words inside the block. Emit no absolute seconds inside a block: Seedance 2.0 keys on shot order and handles precise time ranges unreliably, so a felt length compiles as behaviour ("hold until the hand stops"), never as "0–3 s". Duration is the surface parameter first; a prose echo such as 时长：12秒 (Chinese 秒) is optional on Chinese-facing surfaces and never a substitute for the parameter. One camera move per block; a locked camera is prose. `phased_single_take` and `compact_single_take` compile as one paragraph with no shot labels. The rungs of the shot-count ladder are user-facing planning held in the clip contract; only the chosen rung compiles, and the ladder text never ships to Seedance. See [multishot-grammar](multishot-grammar.md).
 
 ## Source-Carries-State Rule
 

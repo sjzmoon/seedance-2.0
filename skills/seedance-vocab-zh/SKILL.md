@@ -30,7 +30,9 @@ Chinese production wording can use compact compounds, but compression is useful 
 
 ## Usage Rule
 
-Do not translate reference tags. Keep `@Image1`, `@Video1`, and `@Audio1` unchanged. Use short production phrases instead of abstract adjectives.
+Preserve actual reference tags exactly; their spelling is independent of the prompt language. Use short production phrases instead of abstract adjectives.
+
+Before adapting a reference example below, load [Using Reference Examples](../../references/surface-prompt-profiles.md#using-reference-examples). Bind its placeholders to real assets by the requested role, then preserve the actual token, including its script, case, spacing and punctuation. A written example token does not attach a file.
 
 Load [vocab/zh](../../references/vocab/zh.md) for dense role-binding, first/last-frame, camera, lighting, audio, edit/extend, constraint, and safety vocabulary.
 
@@ -49,11 +51,11 @@ Load [vocab/zh](../../references/vocab/zh.md) for dense role-binding, first/last
 
 ## Script Variant Rule
 
-When the deliverable targets 台灣, 香港, or any Traditional-script audience, load Script Variant (简繁) in [Chinese vocabulary](../../references/vocab/zh.md) before writing subtitle or delivery text. Prompt in Simplified; declare the delivery script separately - and never convert between them by find-and-replace (头发 → 頭髮, not 頭發).
+When choosing or adapting Chinese prompt or delivery text, load Script Variant (简繁) in [Chinese vocabulary](../../references/vocab/zh.md). Preserve the user's chosen prompt script, subtitle script, locale and intended voice as separate decisions. Do not force Simplified prompting or infer a voice from written script. Keep exact dialogue and reference tags unchanged; convert or localize only the text the user asked to adapt. If a missing choice materially affects that deliverable, ask one focused question or use the user's delegated choice. Never convert by find-and-replace (头发 → 頭髮, not 頭發).
 
 ## De-Slop Rule
 
-When the prompt leans on `电影感`, `氛围感`, `高级感`, `大片感`, or bare `质感`, load the Slop Traps table in [Chinese vocabulary](../../references/vocab/zh.md) and decompose each into the physical elements that produce it - 材质, 光线, 色彩, 空气.
+When an adjective leaves the intended shot unclear, load Slop Traps in [Chinese vocabulary](../../references/vocab/zh.md). Preserve a useful style or aesthetic term and add only the scene-specific action, framing, light, or sound needed to clarify it. The table offers authored options, not a default look or a proven model-performance rule. Keep the user's chosen energy, dialogue, reference tags, and settings. Offer distinct choices only when the ambiguity changes the scene; if the user delegated the choice, decide within that scope.
 
 ## Output Contract
 

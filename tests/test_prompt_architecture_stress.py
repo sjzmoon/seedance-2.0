@@ -174,6 +174,218 @@ class FalseGreenRegressionTests(unittest.TestCase):
         self.assertIn("native-language human review", result.stdout)
 
 
+class LexicalEvidenceTests(unittest.TestCase):
+    def test_useful_and_redundant_contexts_receive_the_same_literal_flags(self) -> None:
+        # These are review fragments, not proposed generation prompts. The
+        # scanner must expose its inability to distinguish each pair.
+        pairs = (
+            ("Chosen cinematic look with the existing locked framing.",
+             "Make it cinematic.", "cinematic"),
+            ('Keep exact dialogue: "You are beautiful."',
+             "Make everything beautiful.", "beautiful"),
+            ("Delivery requirement: 8K; verify operation support.",
+             "8K quality.", "8k"),
+        )
+        for useful, vague, term in pairs:
+            for prompt in (useful, vague):
+                with self.subTest(prompt=prompt):
+                    flags = stress.lexical_flags(prompt)
+                    self.assertEqual(flags["matched_terms"], [term])
+                    self.assertFalse(flags["context_assessed"])
+                    self.assertFalse(flags["rewrite_recommended"])
+                    self.assertLess(stress.score_slop(prompt)[0], 3)
+                    self.assertIn("context unassessed", stress.score_slop(prompt)[1])
+
+    def test_no_matches_does_not_claim_a_clean_or_creative_prompt(self) -> None:
+        for prompt in ("", "thing stuff whatever"):
+            score, note = stress.score_slop(prompt)
+            self.assertEqual(score, 4.0)
+            self.assertEqual(stress.lexical_flags(prompt)["matched_terms"], [])
+            self.assertIn("context unassessed", note)
+            self.assertNotIn("clean", note)
+
+    def test_legacy_position_penalty_and_unique_term_count_remain_explicit(self) -> None:
+        self.assertEqual(stress.score_slop("cinematic")[0], 1.75)
+        late = "word " * 25 + "cinematic"
+        self.assertEqual(stress.score_slop(late)[0], 2.75)
+        self.assertEqual(stress.lexical_flags(late)["early_matched_terms"], [])
+        repeated = stress.lexical_flags("cinematic cinematic")
+        self.assertEqual(repeated["matched_terms"], ["cinematic"])
+        self.assertEqual(repeated["unique_terms_per_100_words"], 50.0)
+        self.assertEqual(stress.score_slop("cinematic cinematic")[0], 1.75)
+
+    def test_flags_preserve_legacy_case_and_word_boundary_matching(self) -> None:
+        self.assertEqual(stress.lexical_flags("CINEMATIC")['matched_terms'], ["cinematic"])
+        self.assertEqual(stress.lexical_flags("cinematically")['matched_terms'], [])
+        self.assertEqual(stress.lexical_flags("8K")['metric'], "legacy-lexical-v1")
+
+    def test_json_export_carries_evidence_and_cli_explains_legacy_gate(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="lexical-report-") as temp:
+            output = Path(temp) / "scores.json"
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), str(CORPUS_PATH), "--strict", "--out", str(output)],
+                cwd=ROOT, text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("lexical_v1 = slop_free in JSON", result.stdout)
+            self.assertIn("Do not remove style, dialogue or delivery requirements", result.stdout)
+            exported = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(len(exported), len(shipped_corpus()))
+            for row in exported:
+                self.assertIn("slop_free", row["dims"])
+                self.assertEqual(row["gate_version"], "architecture-v3-advisory-length")
+                self.assertEqual(row["previous_gate"]["version"], "architecture-v2-nonlexical")
+                self.assertEqual(row["length_review"]["count"], row["words"])
+                self.assertFalse(row["length_review"]["operation_limit_assessed"])
+                self.assertFalse(row["lexical_review"]["context_assessed"])
+                self.assertFalse(row["lexical_review"]["rewrite_recommended"])
+                self.assertIn("context unassessed", row["dims"]["slop_free"]["note"])
+
+
+class AdvisoryLexicalGateTests(unittest.TestCase):
+    def case(self, suffix: str = "") -> dict:
+        record = copy.deepcopy(next(r for r in shipped_corpus() if r["id"] == "b09-s"))
+        record["prompt"] += suffix
+        return record
+
+    def test_style_dialogue_and_delivery_flags_do_not_fail_otherwise_valid_cases(self) -> None:
+        for suffix in (' Chosen look: cinematic.', ' Exact line: "Beautiful."', ' Delivery target: 8K.'):
+            with self.subTest(suffix=suffix):
+                record = self.case(suffix)
+                result = stress.score_prompt(record)
+                self.assertLess(result["dims"]["slop_free"]["score"], 3)
+                self.assertTrue(result["lexical_review"]["matched_terms"])
+                self.assertEqual(stress.arm_gate_findings([record], [result], "skill_formula"), [])
+                self.assertNotIn("slop_free", result["gate_dimensions"])
+
+    def test_legacy_overall_is_retained_but_cannot_leak_into_gate_average(self) -> None:
+        record = self.case(' Cinematic beautiful masterpiece award-winning epic.')
+        result = stress.score_prompt(record)
+        scores = result["dims"]
+        self.assertEqual(result["dims"]["slop_free"]["score"], 0)
+        self.assertEqual(result["overall"], round(statistics.mean(v["score"] for v in scores.values()), 3))
+        self.assertEqual(result["previous_gate"]["overall"], round(statistics.mean(v["score"] for k, v in scores.items() if k != "slop_free"), 3))
+        self.assertEqual(result["gate_overall"], round(statistics.mean(v["score"] for k, v in scores.items() if k not in {"slop_free", "length_fit"}), 3))
+        self.assertLess(result["overall"], result["gate_overall"])
+        self.assertEqual(result["gate_version"], "architecture-v3-advisory-length")
+        self.assertEqual(result["previous_gate"]["version"], "architecture-v2-nonlexical")
+        self.assertEqual(stress.arm_gate_findings([record], [result], "skill_formula"), [])
+        self.assertFalse(result["lexical_review"]["context_assessed"])
+
+    def test_each_remaining_dimension_still_has_a_blocking_floor(self) -> None:
+        record = self.case()
+        baseline = stress.score_prompt(record)
+        for dimension in baseline["gate_dimensions"]:
+            with self.subTest(dimension=dimension):
+                result = copy.deepcopy(baseline)
+                result["dims"][dimension]["score"] = 2.9
+                findings = stress.case_floor_findings([result])
+                self.assertTrue(any(dimension + "=" in item for item in findings), findings)
+        reference = stress.score_prompt(dict(record, mode="R2V"))
+        self.assertIn("ref_integrity", reference["gate_dimensions"])
+        self.assertTrue(any("ref_integrity=" in item for item in stress.case_floor_findings([reference])))
+
+    def test_advisory_words_do_not_rescue_irrelevance_or_repeated_padding(self) -> None:
+        irrelevant = dict(self.case(), brief="Surgeon scrubs in before an operation")
+        padded = self.case(" " + " ".join(["cinematic motion detail"] * 20))
+        for record, dimension in ((irrelevant, "brief_traceability"), (padded, "repetition")):
+            with self.subTest(dimension=dimension):
+                result = stress.score_prompt(record)
+                findings = stress.arm_gate_findings([record], [result], "skill_formula")
+                self.assertTrue(any(dimension in item for item in findings), findings)
+
+    def test_cli_accepts_advisory_flags_and_names_the_versioned_gate(self) -> None:
+        result = run_strict_corpus([self.case(' Delivery target: 8K.')])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("architecture-v3-advisory-length", result.stdout)
+        self.assertIn("legacy", result.stdout)
+        self.assertIn("now advisory", result.stdout)
+
+
+class AdvisoryLengthGateTests(unittest.TestCase):
+    def short_case(self) -> dict:
+        return {
+            "id": "short-complete", "arm": "skill_formula", "mode": "T2V",
+            "brief": "Under 40 words: subway busker plays to an empty platform.",
+            "prompt": (
+                "A busker plays on an empty subway platform. Camera locked off. "
+                "Fluorescent ceiling lights illuminate her hands. Sound: solo violin "
+                "and ventilation hum. She lowers her bow; hold the final frame."
+            ),
+        }
+
+    def dialogue_case(self) -> dict:
+        record = copy.deepcopy(next(r for r in shipped_corpus() if r["id"] == "b09-s"))
+        # Offline evaluator specimen, not a claim that this speech fits a clip.
+        record["prompt"] += (
+            ' She says exactly: "I used to wait here every Thursday because my '
+            'sister worked the late shift across the river. We would share an '
+            'orange on the steps and listen for the last train. When the station '
+            'closed for repairs, we promised to meet outside the bakery instead. '
+            'Today I found her old ticket folded inside the violin case, beside '
+            'a photograph of our kitchen window. I came back to play the tune '
+            'she always asked for. If you hear it from the stairs, stay a moment. '
+            'There is still room on this bench, and I have brought two oranges."'
+        )
+        record["brief"] += " With the supplied spoken passage verbatim."
+        return record
+
+    def test_complete_short_brief_and_long_dialogue_have_advisory_length(self) -> None:
+        for record in (self.short_case(), self.dialogue_case()):
+            with self.subTest(id=record["id"]):
+                original = copy.deepcopy(record)
+                result = stress.score_prompt(record)
+                self.assertTrue(result["words"] < 40 or result["words"] > 140)
+                self.assertLess(result["dims"]["length_fit"]["score"], 3)
+                self.assertIn("length_fit", result["previous_gate"]["dimensions"])
+                self.assertNotIn("length_fit", result["gate_dimensions"])
+                self.assertLess(result["previous_gate"]["overall"], result["gate_overall"])
+                self.assertEqual(stress.arm_gate_findings([record], [result], "skill_formula"), [])
+                self.assertEqual(record, original)
+
+    def test_legacy_band_edges_remain_frozen(self) -> None:
+        for count, score in ((0, 1.5), (39, 1.5), (40, 3), (59, 3),
+                             (60, 4), (100, 4), (101, 3), (110, 3),
+                             (111, 1.5), (140, 1.5), (141, 0)):
+            with self.subTest(count=count):
+                self.assertEqual(stress.score_length("word " * count)[0], score)
+        self.assertEqual(stress.score_length("word"), (1.5, "1w - under-specified"))
+        self.assertEqual(stress.score_length("word " * 141), (0, "141w - far over budget"))
+
+    def test_report_does_not_certify_limits_timing_or_multilingual_length(self) -> None:
+        for prompt, count in (("", 0), ("她放下琴弓。", 1),
+                              ("彼女は弓を下ろす。", 1), ("그녀는 활을 내린다.", 3),
+                              ("Keep @图片1 unchanged", 3)):
+            with self.subTest(prompt=prompt):
+                review = stress.length_review(prompt)
+                self.assertEqual(review["metric"], "legacy-word-bands-v1")
+                self.assertEqual(review["count"], count)
+                self.assertEqual(review["unit"], "whitespace-separated-chunks")
+                for field in ("context_assessed", "user_limit_assessed", "operation_limit_assessed",
+                              "dialogue_timing_assessed", "rewrite_recommended"):
+                    self.assertFalse(review[field])
+
+    def test_short_incomplete_and_long_repeated_prompts_still_fail(self) -> None:
+        short = dict(self.short_case(), prompt="A busker plays.")
+        long = self.dialogue_case()
+        long["prompt"] += " " + "motion detail " * 30
+        for record, dimension in ((short, "coverage"), (long, "repetition")):
+            with self.subTest(dimension=dimension):
+                result = stress.score_prompt(record)
+                findings = stress.arm_gate_findings([record], [result], "skill_formula")
+                self.assertTrue(any(dimension + "=" in item for item in findings), findings)
+
+    def test_short_and_long_cli_reports_separate_versions_and_boundaries(self) -> None:
+        for record in (self.short_case(), self.dialogue_case()):
+            with self.subTest(id=record["id"]):
+                result = run_strict_corpus([record])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                for text in ("gate_v3", "prior_v2", "legacy", "now advisory",
+                             "Do not pad a complete brief or cut required dialogue",
+                             "not model tokens", "does not check user length limits"):
+                    self.assertIn(text, result.stdout)
+
+
 class AdversarialMutationTests(unittest.TestCase):
     def test_near_duplicate_with_one_subject_mutation_is_rejected(self) -> None:
         base = next(r["prompt"] for r in shipped_corpus() if r["id"] == "b09-s")

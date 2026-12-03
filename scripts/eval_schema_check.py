@@ -137,6 +137,17 @@ REQUIRED_IDS = {
     "felt_intent_survives_compression",
     "observed_state_from_attached_frame",
     "capsule_compaction_long_project",
+    "continuous_shape_gets_one_paragraph",
+    "dialogue_storyboard_offers_ladder_with_split",
+    "zh_storyboard_uses_shot_order_not_second_ranges",
+    "newer_line_timestamp_request_stays_in_boundary",
+    "domestic_thriller_prescreened_before_delivery",
+    "named_legal_scene_prescreened_documents_unnamed",
+    "accident_endpoint_rewritten_as_deliberate_action",
+    "short_drama_hook_states_premise_by_shot_two",
+    "figurative_reaction_directed_as_muscles_with_lock_line",
+    "storyboard_prompt_is_rendered_from_a_shot_table",
+    "reaction_shot_is_a_reverse_from_the_landmark_side",
 }
 
 

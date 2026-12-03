@@ -2,9 +2,14 @@
   "version": 1,
   "sources": [
     {
+      "path": "SKILL.md",
+      "role": "root",
+      "sha256": "9cc2161b0dad7f0fb75490106eda34f314de503bcadfba515364053cf7bdcd92"
+    },
+    {
       "path": "evals/evals.json",
       "role": "evaluator",
-      "sha256": "729057eb7b64c2d77638f0b94e62a1885eb00d7b8533e26165bad71dadb129ea"
+      "sha256": "ff803c002c63b87e2ded30880f82ae7067eef0f67fa8da878ae3edf0c736bb8f"
     },
     {
       "path": "evals/fixtures/sequence-airport-arrival-project-state.json",
@@ -19,7 +24,7 @@
     {
       "path": "references/agent-compatibility.md",
       "role": "responder",
-      "sha256": "eea713ec0e587c810f3c11e19c87b6e4898cf8ed0468a3b29bd72ff4ac5b32f5"
+      "sha256": "015e969f74e91ac9d0ac76f3d210ee7711188ed9ebedffbbefdef2d6d817da9c"
     },
     {
       "path": "references/allocation-model.md",
@@ -29,17 +34,17 @@
     {
       "path": "references/anti-slop-lexicon.md",
       "role": "responder",
-      "sha256": "d92d0e460e911d77258454814f3d1ac6744bc5b3ec486d01b1ecb5f66d5a39f1"
+      "sha256": "bec7c0f316a25bdcc8969738c609edc0629bb8cc9e090b7a2453be76e2fd5c7a"
     },
     {
       "path": "references/api-status.md",
       "role": "responder",
-      "sha256": "a7836f0f9432878308d207a935bc07be5072cbe0e7678adf125e27ab6157d82e"
+      "sha256": "bc77894c1eea72441d5ecefab724debc7c3ab1f600a6a7e25f93bec7e2b91995"
     },
     {
       "path": "references/api-workflow.md",
       "role": "responder",
-      "sha256": "be6c9b709f7e2667ae24eac54de04a2c1a5d2d4fbf474b191affc22ea1a732aa"
+      "sha256": "64a58d38d5b74bb4882abae9acdc2227a4abdd561cc50dafad2fb26a90a00888"
     },
     {
       "path": "references/aspect-ratio-delivery.md",
@@ -49,7 +54,7 @@
     {
       "path": "references/audio-guide.md",
       "role": "responder",
-      "sha256": "6cca59c45403f8f0caf4d87d1b57c2ca733f2d33ee6bf4f086b28f395fa80a81"
+      "sha256": "522bc70b4e79279896dc23097d37e9aac23b23737667b4ad32c87718ee8cb599"
     },
     {
       "path": "references/audio-post-delivery.md",
@@ -59,7 +64,7 @@
     {
       "path": "references/capability-map.md",
       "role": "responder",
-      "sha256": "ed30812d3c3ddce722a3880924ebed18f1c0f987b7c5b88dbea8fcd148563ff5"
+      "sha256": "cd61dd18bcad42e0e5fd86ccd0f41e8edc9ff7977616ff4be54eeb7ff198e68b"
     },
     {
       "path": "references/cinematography-shot-language.md",
@@ -82,6 +87,11 @@
       "sha256": "ea7178642162eda4d8695830a613e13c2f6d4f11706a61512e86a6ce18d2c37d"
     },
     {
+      "path": "references/continuity-example-cards.md",
+      "role": "responder",
+      "sha256": "361ebda9e6294759e01a1a6f96e771d6124ece2c9087bd0d51e40e723724d24e"
+    },
+    {
       "path": "references/continuity-qc.md",
       "role": "responder",
       "sha256": "1199e0233292743e3d36298d371b977dba1cbd8c2859dae93cdd955198516150"
@@ -97,14 +107,9 @@
       "sha256": "56f5fb1ee320336d3eb09dc0792dcd4d643a048c4efd72dae19ecf92b8556d43"
     },
     {
-      "path": "references/directors-read.md",
+      "path": "references/direct-for-the-model.md",
       "role": "responder",
-      "sha256": "065fd48f0767c31e7ab3068db6b74e53850005b05d0d95e4c7e9e755a7afa7c5"
-    },
-    {
-      "path": "references/directing-engine.md",
-      "role": "responder",
-      "sha256": "89c126bd888e6530bfa5085664cdd9355a6e9cd6b293505eafd8c93a4c8d0f9f"
+      "sha256": "f7358e82eb6f8bfd7ec653bc3e537d0a3dfbb9f01277c3f79f786f1cd017d942"
     },
     {
       "path": "references/directing-engine-genre-library.md",
@@ -112,24 +117,39 @@
       "sha256": "4b6fea6102d764e068973dd6a256c0fef74dcd1d1df7ecf807e6d30570b242e9"
     },
     {
+      "path": "references/directing-engine.md",
+      "role": "responder",
+      "sha256": "dcbe307516ab76601abaa1ed5ef6558ac42fedec506e769f73094364c77c6999"
+    },
+    {
+      "path": "references/directors-read.md",
+      "role": "responder",
+      "sha256": "f7021ac0e01d5c570fa262f9c3970272377eb775dc7c0616e6e8b6af2859071d"
+    },
+    {
       "path": "references/eval-rubric.md",
       "role": "evaluator",
-      "sha256": "10247feac85df8e5f59a13e2588ac4c28d17380f83a11adc6124e4142a4277c9"
+      "sha256": "8cae2aeba514440734b4f30ab6f9a3d7755844a39708f0d23aef8c53e07cda3e"
     },
     {
       "path": "references/event-density.md",
       "role": "responder",
-      "sha256": "181d3bcf36f6f79a5c28d7b5e22d9ebe6d6c72c05c2814b3474ffbc8de49ee87"
+      "sha256": "cda274d6fe4ead2d834063a0b96641ad640c6671d8787aaed111a2af5cc2e244"
+    },
+    {
+      "path": "references/example-card-format.md",
+      "role": "responder",
+      "sha256": "0d85937a39c1143ee8c5f7a133559cc87e0f4dfd608e141f78163a2175488dc2"
     },
     {
       "path": "references/examples-by-mode.md",
       "role": "responder",
-      "sha256": "029dabc3971248e596c7e1be382d4c1419dbbc0af00a6bd25dd89f6de30be0f6"
+      "sha256": "96c10252fb7fb3a0f149adba5a47f7d254a41e39e5a10d99f3981028795b024d"
     },
     {
       "path": "references/failure-atlas.md",
       "role": "responder",
-      "sha256": "9a1cf6d7fdb6be98ae744317632f461702952e36e2aeee909389306b3b86c139"
+      "sha256": "b431f40ad3d2111df9c35139d03147d4fadc237a3df64d822b335e3fe9cf4de0"
     },
     {
       "path": "references/field-observed-tips.md",
@@ -139,7 +159,7 @@
     {
       "path": "references/filter-vocab.md",
       "role": "responder",
-      "sha256": "21dd32fad88ec88d0afb7df197121bcf01ce6206a2e32a61cca0d20f41984f1e"
+      "sha256": "1f10bd00d010f19b4c318164324c483c3ccaf4662417d3260712a0c439fc7217"
     },
     {
       "path": "references/first-last-frame-guide.md",
@@ -149,7 +169,7 @@
     {
       "path": "references/frontend-design-system.md",
       "role": "responder",
-      "sha256": "4e0e9e3647ebf94c275cf4d5778d1f6fdf978f9ea8b214e68ece1482c533983d"
+      "sha256": "12e77cab8e1e29a30ec47a10c22162aaf674421470b4befa83befedd3311c196"
     },
     {
       "path": "references/genre-guides.md",
@@ -169,7 +189,7 @@
     {
       "path": "references/interview-starters.md",
       "role": "responder",
-      "sha256": "c661d8990707850671f84080f7e72a1956123d58ba73a4a4502d5b6deea37303"
+      "sha256": "f555b1ef7c13115d54721244feb766f035b436227b689b8837818130469499bc"
     },
     {
       "path": "references/json-schema.md",
@@ -294,7 +314,7 @@
     {
       "path": "references/model-mechanics.md",
       "role": "responder",
-      "sha256": "d703f2ab7d756d0ed1c0bb82017dd71dfd1fd0ecf2cebcf76c8378f25a9d2ff4"
+      "sha256": "d924b1197ec2ad0808235e81a4011c6d7569e5ced5675a77da899375e0fbfb19"
     },
     {
       "path": "references/model-name-map.md",
@@ -302,9 +322,14 @@
       "sha256": "815cce6d46eecaec2217d7c76be5cf737db0520575f5d3a7f562d1d5749850ef"
     },
     {
+      "path": "references/moderation-prescreen.md",
+      "role": "responder",
+      "sha256": "469f2bd3495d49e55bc43490e21750a4243445a5531d304786e4b3070a760a94"
+    },
+    {
       "path": "references/multilingual-community-examples.md",
       "role": "responder",
-      "sha256": "4d5da3b83718f12ee67e9ae775f2ec2fc8515ddc03afe9c7f462f46ec941dfb4"
+      "sha256": "5909c38b0b3b1c7acbe0bd35f523e74ae77cc1bd18c96f1732f6a17e9575036b"
     },
     {
       "path": "references/multilingual-native-review.md",
@@ -314,7 +339,17 @@
     {
       "path": "references/multishot-grammar.md",
       "role": "responder",
-      "sha256": "9bab2f08d681f246bb60e31696714b7d9b4104cc97dfbb7eed34a78e18c19fdd"
+      "sha256": "6d48c37565c3d51bc4ebd7a3d57330d8648080f38cf4e690b2af27832808e8dc"
+    },
+    {
+      "path": "references/outcome-comparison.md",
+      "role": "evaluator",
+      "sha256": "5a88d06ec9468a2db0a136b67a9e31927edbee990c6592296aed5150904f1753"
+    },
+    {
+      "path": "references/performance-example-cards.md",
+      "role": "responder",
+      "sha256": "cfff6b7922690d23c3d3090a1e14aa4ce32fe862c54ab731a5db6a66a19614f6"
     },
     {
       "path": "references/platform-constraints.md",
@@ -332,6 +367,11 @@
       "sha256": "cf66cdff1438ddd59e0d361e41685196964018f47fd6d7da3fbb3e09fd2f9a90"
     },
     {
+      "path": "references/product-example-cards.md",
+      "role": "responder",
+      "sha256": "1044d057c4cb3ba3af3487733f353312b6f67d279ff40668efe5e06267ae72ba"
+    },
+    {
       "path": "references/progressive-disclosure.md",
       "role": "responder",
       "sha256": "a882215249063b94d68dc8fb9ebe29936e43d133974d7c284d9af7c6c8ff47de"
@@ -339,7 +379,7 @@
     {
       "path": "references/prompt-compiler.md",
       "role": "responder",
-      "sha256": "3fb3bd667a3db0ded4d374d5f21810b67089ec4f97b250d1938497701d1d6218"
+      "sha256": "e007ec58fd6499c1fb84479f1f7e025a7a7cef5397110b18eee576f70f2480ef"
     },
     {
       "path": "references/prompt-examples.md",
@@ -359,7 +399,7 @@
     {
       "path": "references/reference-workflow.md",
       "role": "responder",
-      "sha256": "a91e9f1b9ff46c92d92a35010fa30da59fe0a04ab065ee0b47b24c26e0bca675"
+      "sha256": "466d83616b9082c45eb14de8f4ed70ac1ef72e04d8a00257814bdaf491479adb"
     },
     {
       "path": "references/research-2026-05-30.md",
@@ -369,7 +409,7 @@
     {
       "path": "references/retake-protocol.md",
       "role": "responder",
-      "sha256": "3d57cdb9c6c0f0a788238859bebb54ef72d1723ddc9ebd2bb43b6fc08edb61b2"
+      "sha256": "935f1e644606583a705427b17b4562fa5a8349543724c08eeee4d9b713c05877"
     },
     {
       "path": "references/sequence-project-state.md",
@@ -387,9 +427,14 @@
       "sha256": "b5198924d1b1f236860be3568c9e55069f0da4f4a80b3ba3f03e6dc9a8899061"
     },
     {
+      "path": "references/shot-table.md",
+      "role": "responder",
+      "sha256": "c614f8b5ab86e5f30320d994cc8c8ee62317bcfdcc890b1afe0650e33cca2e50"
+    },
+    {
       "path": "references/source-registry.md",
       "role": "responder",
-      "sha256": "ee07eaa544b40fd8f0369813b9aa80e5cff9d365b20369a682dd58134e179925"
+      "sha256": "065a2bcfa3dff7e7473668e1e6ad1d100348b881843f50302e4534de335cf57a"
     },
     {
       "path": "references/storytelling-framework.md",
@@ -404,62 +449,62 @@
     {
       "path": "references/surface-prompt-profiles.md",
       "role": "responder",
-      "sha256": "125133c4f1a00fa8a7e51aaae974e7023d1de609b76708a8d906fef66f97569f"
+      "sha256": "6a0067ec6b2f2d9bfc0ebd4f2a809128a4cb7ce857b19f2382c5e1efd836d835"
     },
     {
       "path": "references/sync-budget-protocol.md",
       "role": "responder",
-      "sha256": "2caf112224de88dea5b9e965d599f1d83ab23c5456ca665f9d9d655c3cbf07c6"
+      "sha256": "ab8175c9d9d12571db824f59ef8aead1b5878a0dd296ac7ad46d3ab19ac788d2"
     },
     {
       "path": "references/vocab/en.md",
       "role": "responder",
-      "sha256": "616248e96d898cdff2733bbd600fce648f2bd578ed5d528234ce52eade241370"
+      "sha256": "4dfecdd3483eedc068c1fefdb0b181b7a84222a9aba147d281fdfef1566a825c"
     },
     {
       "path": "references/vocab/es.md",
       "role": "responder",
-      "sha256": "d5bdc96283d012ba0ae6ffd015a86840dd06264a751bd7811bda660281ada693"
+      "sha256": "db916fdf981ceef8bd1ed83d22f304a5cd1eff356d3258aefaa3956ad9479a88"
     },
     {
       "path": "references/vocab/ja.md",
       "role": "responder",
-      "sha256": "c78d4840fc6014950e0e8ec0777e647c9a9920bddb07044aed2fd963f4a3c76e"
+      "sha256": "1448b580f87c698831ef9b7bee876028249b4209ac0dfc9f7b19922bd43a8c9d"
     },
     {
       "path": "references/vocab/ko.md",
       "role": "responder",
-      "sha256": "fb2125279bac818aed33adfc256c1281cbcaf0ae8d15fac5d668b2e1ada42eb9"
+      "sha256": "aea14ada62aa0943c2661c6553e5e27adef59c092a2cfc58a176cd19439f02db"
     },
     {
       "path": "references/vocab/ru.md",
       "role": "responder",
-      "sha256": "e22b5ad542a94853503026a303cc13cfd2b91c7452e6eb4c99aa859ff93c40f9"
+      "sha256": "cc1c17311aabdf9353abab8997395382b403b74a592adf2062b2095a86d64f15"
     },
     {
       "path": "references/vocab/zh.md",
       "role": "responder",
-      "sha256": "2526ad00f8d64f0bb3f5231b80ab67ccb291fe501dc406c0ca6a378fb2122f52"
+      "sha256": "73fbb31a934cf0a60d62111523630263d62e5592f81c7c2116a7a0e15a4314e7"
     },
     {
-      "path": "SKILL.md",
-      "role": "root",
-      "sha256": "627e6f58b21514fc65438d36893b4c593b5177bed47f57b6b02a4c9a2bee37df"
+      "path": "scripts/eval_ledger_format.py",
+      "role": "evaluator",
+      "sha256": "3d1886dd90a381c0f0645d69a6a13868c6c7c4ee160813169c8e470026ff1c55"
     },
     {
       "path": "scripts/eval_run.py",
       "role": "evaluator",
-      "sha256": "3a9467f0dea0b664398398dc6790296d6c2320a0389dc9adbbd8607f5514ecfe"
+      "sha256": "61115060d172a23f3e86c911f57d299d3d1d04c1d67fb6e462168e88753bf525"
     },
     {
       "path": "skills/seedance-antislop/SKILL.md",
       "role": "responder",
-      "sha256": "b8d2cfbe073bf7443c6c7584227876d3d46e7f8f9fc1f77f74f9fabda20c1839"
+      "sha256": "9db9204157227e3184cc8516c87046e4a37df9d75be894c1e1c1aa8978cf6146"
     },
     {
       "path": "skills/seedance-audio/SKILL.md",
       "role": "responder",
-      "sha256": "e6f41152af30f1d9248cb83c53a531d2af6494a4af91ed2755b51097a6d13438"
+      "sha256": "f163f7bf6f5b075800bef2e03cf313ee9aee9d3c23f135a630bafc8ed92c1245"
     },
     {
       "path": "skills/seedance-camera/SKILL.md",
@@ -469,12 +514,12 @@
     {
       "path": "skills/seedance-characters/SKILL.md",
       "role": "responder",
-      "sha256": "1db60a2e0f427573f889135c46b84875935d0d4a978fb3a36de71f5cf6642d9d"
+      "sha256": "f524d24f8f44f0431f8bc553fc7737c6c7bbf5a3d2c17d97016d9f8b0cec9424"
     },
     {
       "path": "skills/seedance-continuation/SKILL.md",
       "role": "responder",
-      "sha256": "8029af2d99b3ea6f629c1b1f5cfd7516d96d61b193494706061b745534c8dc82"
+      "sha256": "0b9e354918e555495de5ae720c8fadc6f584681e51efca64a127824ce52005bc"
     },
     {
       "path": "skills/seedance-copyright/SKILL.md",
@@ -499,17 +544,17 @@
     {
       "path": "skills/seedance-filter/SKILL.md",
       "role": "responder",
-      "sha256": "343d3d47d12cb0d1732177402476bfe94f0bcc3f9b79c5043dd7c2b97e8bc3d0"
-    },
-    {
-      "path": "skills/seedance-interview/SKILL.md",
-      "role": "responder",
-      "sha256": "cc6dd4994bc5df8c4c16c883b46fe03ba16b21cfc98b1d8b1a587c58be91e6b3"
+      "sha256": "8a510514cd44b405fe81794d068120361304bbd565a8d1df37fcd0c6b312e3e5"
     },
     {
       "path": "skills/seedance-interview-short/SKILL.md",
       "role": "responder",
-      "sha256": "a14ae92b52afd2903059d2eee6559ef73001abfbf66bc80341b5329508175f76"
+      "sha256": "0a8d99ed110354c9bc6c027e6c55c4064f78712131c2a2e4e6ff57d4573f16f7"
+    },
+    {
+      "path": "skills/seedance-interview/SKILL.md",
+      "role": "responder",
+      "sha256": "a408e03d7a112884d41950ef93a8cbb6001b92179bf159cfd5c000a1921bb6b5"
     },
     {
       "path": "skills/seedance-lighting/SKILL.md",
@@ -527,24 +572,24 @@
       "sha256": "d54099c3c65c97fdc7f37346a4298078cd7dc7b0c07038ed2cd47cd2af85c283"
     },
     {
-      "path": "skills/seedance-prompt/SKILL.md",
-      "role": "responder",
-      "sha256": "16d9a9cdb3c966e4233984bfa7b602b2ab9a3c3c8817b5689b8e7b696f429c8a"
-    },
-    {
       "path": "skills/seedance-prompt-short/SKILL.md",
       "role": "responder",
-      "sha256": "3225ea5b3dd377112ac60e7edb12dbe97e687b620f5a0ef8124b60cc517794a7"
+      "sha256": "b343aba1f8e85696cfc36335da149ab4c373a52580c062361be57a6a2df856c2"
+    },
+    {
+      "path": "skills/seedance-prompt/SKILL.md",
+      "role": "responder",
+      "sha256": "3ae6968f00c6c9a9b07dd90c2e9853af4dc568bb5fd5c4840b59c92153104cfb"
     },
     {
       "path": "skills/seedance-recipes/SKILL.md",
       "role": "responder",
-      "sha256": "4fff2eac9795f72b366ba617a0c7616b053954e1202f83ccf08cafbf3ab18677"
+      "sha256": "636549cb16360b99191a3d327aefcb5fc0471c37b65b97719cb89fce14763ee9"
     },
     {
       "path": "skills/seedance-sequence/SKILL.md",
       "role": "responder",
-      "sha256": "23a6525f57eb87e7cfc0b8bfa5c18e02e3e6ccc9070dff5f0407eb7f0f72ad4b"
+      "sha256": "8c8e85ee081ee9cbe73c46a7b0dedd6cf5b7a6627fcdde498f9a46c2b58592ed"
     },
     {
       "path": "skills/seedance-style/SKILL.md",
@@ -554,7 +599,7 @@
     {
       "path": "skills/seedance-troubleshoot/SKILL.md",
       "role": "responder",
-      "sha256": "9dc0381181afa9460083864579f440b75c59c37e440b987c7481a83ca99b2cbc"
+      "sha256": "05d90729cc530c7c98be99f5664a8b9ae208c034f98dfe83bc7b6227c36b24a8"
     },
     {
       "path": "skills/seedance-vfx/SKILL.md",
@@ -564,32 +609,32 @@
     {
       "path": "skills/seedance-vocab-en/SKILL.md",
       "role": "responder",
-      "sha256": "9cd5c100bea9152f5bcfb29b6c41cc8c1226ab5291a1073f79f652cc8a31930a"
+      "sha256": "7abdd2b47a878ad1be694f300f01af1217ab41e6a6877c2f6e19d7528744a765"
     },
     {
       "path": "skills/seedance-vocab-es/SKILL.md",
       "role": "responder",
-      "sha256": "56f8d9a98606183eb716dc19c6c6caf7be107bc970db54a01f48c79b340c8468"
+      "sha256": "4f073d7e7feebcb9605dbc9a6171f3e0c8671ade63628ed49be8e4024d1a6741"
     },
     {
       "path": "skills/seedance-vocab-ja/SKILL.md",
       "role": "responder",
-      "sha256": "eccce36c130efe126c25e16f312dd0794b88176a262d7944e5a828edb2fe9e25"
+      "sha256": "28e87b7ed8971df6acabe1348a2a8d0fe9a7123f518b48a4fabdce14cc3a180b"
     },
     {
       "path": "skills/seedance-vocab-ko/SKILL.md",
       "role": "responder",
-      "sha256": "15fcecae9550395abd2bfed959e40e970a3e5e619df676137261db85758bd817"
+      "sha256": "28033f3fd73f8ebf2bdfcbc7623d5af18c1a1d5cac775e2457ae067f203f07ec"
     },
     {
       "path": "skills/seedance-vocab-ru/SKILL.md",
       "role": "responder",
-      "sha256": "c7b5eee164753475387adb4eda410a0bf6736726f24a4ef449fac4e76171e079"
+      "sha256": "074d483a42c7a1094b2c9e49c2fb44d694fd1e2405f9a9dd9b92d8ca659bd437"
     },
     {
       "path": "skills/seedance-vocab-zh/SKILL.md",
       "role": "responder",
-      "sha256": "a24b47bdcafb54b990c7237e27693742c58fa7b50cc9841445fe7a3f5f00f3d2"
+      "sha256": "f6568a49e0c0170dd94381ffe683b497c038bd0d499850e2fb165ce2d572506d"
     }
   ]
 }

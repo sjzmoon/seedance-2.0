@@ -3,6 +3,10 @@
 last_verified: 2026-08-01
 confidence: public-source snapshot as of the verification date; per-section dates apply where noted (the Seedance 2.5 model-line boundary and Dreamina availability recorded 2026-08-01 from official ByteDance and Dreamina pages, with the exact launch date and API or other-surface availability left unconfirmed; 2.0 4K reports recorded 2026-08-01 from technology press and provider pages; Seedance 2.0 Mini / additional provider-router / China-facing search recorded 2026-06-20, platform safeguards and resolution recorded 2026-06-14, overseas-API status and Replicate recorded 2026-06-13, fal section re-verified 2026-06-11, earlier surface sections verified 2026-05-30); not a guarantee of access, pricing, model IDs, upload limits, authorization behavior, or regional availability on every surface
 
+## Scoped update: 2026-09-07
+
+The August header still dates the broader inventory; it is not a claim that every provider was rechecked. See the [September source review](source-registry.md#claims-rechecked-on-2026-09-07) for exact coverage and the incomplete BytePlus retrieval. That review separates the model card's native-resolution claim from Runway's current creator-UI output options. Runway's API catalog now documents `seedance2_5` separately, so the historical “other-surface availability unconfirmed” wording below must not be read as a current claim that no other provider lists it. Catalog naming does not establish account entitlement, and this skill still covers 2.0 only.
+
 ## Scope: This Is a Seedance 2.0 Skill *(recorded 2026-08-01)*
 
 **Everything in this repository describes Seedance 2.0.** ByteDance's [official Seedance 2.5 model page](https://seed.bytedance.com/en/seedance2_5) confirms a separate newer line, and [Dreamina's official product page](https://dreamina.capcut.com/seedance/seedance-2-5) says it is live on Dreamina. Neither primary page gives an exact launch date; API and other-surface availability were unconfirmed in this pass. This repository does not cover the newer line and does not document its capabilities.
@@ -14,6 +18,13 @@ The only rule that matters here is a boundary, and it exists because a user can 
 - **Never normalize "2.5" to "2.0"** — that is exactly how 2.0 numbers get silently applied to a different model. See [model-name-map](model-name-map.md).
 
 If the user is working on 2.5, say plainly that this skill is built and verified for 2.0, keep the craft guidance, and withhold the platform numbers.
+
+## Time structure inside a prompt *(recorded 2026-09-26 from mirrors; recheck live)*
+
+- Volcengine's Seedance 2.0 prompt guide (document 82379/2222480) organizes multi-shot prompts by shot order, 镜头1 / 镜头2 / 镜头3 in event order, without a forced duration per shot, and says support for precise time ranges such as 0–3 秒 is unstable, with forced durations able to produce abnormal output. ByteDance's `agentkit-samples` troubleshooting file repeats the warning.
+- ByteDance's Seedance 2.5 prompt guide (document 82379/2607689, dated 2026-08-07) lists the version difference: Seedance 2.0 responds to shot numbers, not timestamps; the newer line responds to integer-second timestamps. That is a newer-line capability and does not transfer to 2.0.
+- The Ark create-task document (82379/1520757, mirror) gives `duration` as an integer in 4–15 or -1 for model-chosen length, default 5, and notes that `camera_fixed` is not supported on the 2.0 series. It recommends the prose echo 时长：X秒, written with the Chinese 秒 at the start or end of the prompt, as reinforcement rather than control.
+- These statements were read from hash-recorded mirrors of the official PDFs and from ByteDance's GitHub organisation because the first-party hosts were unreachable from the review environment. `docs/EVIDENCE_NOTES_2026-09-26.md` records the quotes and locators. Recheck the live pages before quoting them as current.
 
 ## Confirmed From Public Sources
 

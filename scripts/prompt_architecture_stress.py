@@ -8,10 +8,10 @@ Scores three arms of the same 34 briefs against each other:
                     fixed it - kept as a frozen regression arm, not a current doc
   skill_formula     seedance-prompt's Director Formula, followed literally
 
-The point is the gap between arms. If the skill's doctrine is sound, the
-skill_formula arm clears the release bar in references/eval-rubric.md and the
-others do not - and if a beginner-facing example teaches a shape that misses
-that bar, this is where it shows up rather than in user feedback.
+The comparison is a regression check on hand-authored fixtures, not evidence
+that one approach produces better video. The v2 gate excludes the lexical proxy
+from floors and averages while retaining legacy scores for comparison; see
+references/eval-rubric.md for the migration contract.
 
 Scores are mechanical and intentionally bounded. They catch structural,
 brief-relevance, explicit contradiction, and repetition failures. They do not
@@ -24,8 +24,8 @@ dependency-free, like every other check here.
 
 Dimensions (0-4, matching references/eval-rubric.md's V6 scale):
   opening_authority  subject/action (or reference binding) in the lead clause
-  length_fit         official 60-100 word band; skill's 40-110 fast-lane band
-  slop_free          density of anti-slop-lexicon terms
+  length_fit         frozen word-band heuristic; not an operation limit
+  slop_free          legacy lexical proxy; not a contextual quality judgment
   coverage           camera move / motivated light / sound / visible endpoint
   structure          prose shooting-brief vs comma tag-salad, negation slop
   ref_integrity      reference tags present and byte-exact for reference modes
@@ -61,7 +61,8 @@ else:
 
 # ---------------------------------------------------------------- vocabularies
 
-# references/anti-slop-lexicon.md - the six slop classes.
+# Frozen lexical list for the legacy numeric gate. The current anti-slop
+# lexicon requires context; matching these words does not establish filler.
 SLOP = [
     "cinematic", "epic", "stunning", "beautiful", "dramatic", "gorgeous",
     "breathtaking", "mesmerizing", "masterpiece", "award-winning", "8k", "4k",
@@ -162,11 +163,21 @@ DIM_NAMES = [
     "repetition",
 ]
 
+GATE_VERSION = "architecture-v3-advisory-length"
+ADVISORY_DIMENSIONS = frozenset({"slop_free", "length_fit"})
+
 BOUNDARY = (
     "Boundary: this deterministic gate catches structural, brief-relevance, "
     "explicit contradiction, and repetition failures. It does not judge "
     "creativity or originality; comparative creative quality still requires "
-    "blinded model evaluation and native-language human review."
+    "blinded model evaluation and native-language human review.\n"
+    "The slop_free dimension is a legacy lexical proxy: matches and their "
+    "position do not establish useless wording or model token importance. "
+    "Lexical flags and fixed length bands are advisory in the v3 gate; "
+    "legacy and v2 averages remain available for comparison.\n"
+    "Length counts use whitespace-separated chunks, not model tokens or "
+    "a multilingual word count. The gate does not check user length limits, "
+    "operation limits, or dialogue timing."
 )
 
 TOKEN = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)?")
@@ -5663,6 +5674,11 @@ def score_opening(prompt: str) -> tuple[float, str]:
 
 
 def score_length(prompt: str) -> tuple[float, str]:
+    """Preserve historical scores and labels for comparison, not diagnosis.
+
+    The legacy labels (including 'under-specified' and 'over budget') are not
+    contextual findings. See length_review for the limits of this metric.
+    """
     n = len(words(prompt))
     if 60 <= n <= 100:
         return 4.0, f"{n}w - inside the documented 60-100 band"
@@ -5677,19 +5693,59 @@ def score_length(prompt: str) -> tuple[float, str]:
     return 0.0, f"{n}w - far over budget"
 
 
-def score_slop(prompt: str) -> tuple[float, str]:
+def length_review(prompt: str) -> dict:
+    """Expose the frozen count without inferring completeness or permission."""
+    return {
+        "metric": "legacy-word-bands-v1",
+        "count": len(words(prompt)),
+        "unit": "whitespace-separated-chunks",
+        "context_assessed": False,
+        "user_limit_assessed": False,
+        "operation_limit_assessed": False,
+        "dialogue_timing_assessed": False,
+        "rewrite_recommended": False,
+    }
+
+
+def lexical_flags(prompt: str) -> dict:
+    """Report literal matches without classifying their role in the brief.
+
+    Keep the matcher and early-window definition stable for baseline comparison.
+    Quoted dialogue, style labels and delivery settings are not exempted by
+    guessed semantics; callers must not interpret a flag as a rewrite command.
+    """
     low = prompt.lower()
     hits = sorted({t for t in SLOP if re.search(rf"\b{re.escape(t)}\b", low)})
-    n = len(words(prompt))
-    # Slop in the first 25 words is the expensive kind.
-    head = " ".join(words(prompt)[:25]).lower()
+    tokens = words(prompt)
+    head = " ".join(tokens[:25]).lower()
     head_hits = [t for t in hits if re.search(rf"\b{re.escape(t)}\b", head)]
+    return {
+        "metric": "legacy-lexical-v1",
+        "matched_terms": hits,
+        "early_matched_terms": head_hits,
+        "unique_terms_per_100_words": len(hits) / max(len(tokens), 1) * 100,
+        "context_assessed": False,
+        "rewrite_recommended": False,
+    }
+
+
+def _score_lexical_flags(flags: dict) -> tuple[float, str]:
+    hits, head_hits = flags["matched_terms"], flags["early_matched_terms"]
+    # Historical regression weights, not measured model token importance.
     score = 4.0 - 1.25 * len(hits) - 1.0 * len(head_hits)
-    density = len(hits) / max(n, 1) * 100
-    note = "clean" if not hits else f"slop: {', '.join(hits)} ({density:.1f}/100w)"
+    density = flags["unique_terms_per_100_words"]
+    note = "no listed lexical matches; context unassessed" if not hits else (
+        f"lexical flags: {', '.join(hits)} "
+        f"({density:.1f} unique terms/100w); context unassessed"
+    )
     if head_hits:
-        note += f" | {len(head_hits)} in the first 25 words"
+        note += f" | {len(head_hits)} in the first 25 words (legacy weighting)"
     return max(0.0, min(4.0, score)), note
+
+
+def score_slop(prompt: str) -> tuple[float, str]:
+    """Compatibility entry point for the unchanged legacy lexical score."""
+    return _score_lexical_flags(lexical_flags(prompt))
 
 
 def score_coverage(prompt: str, mode: str = "T2V") -> tuple[float, str]:
@@ -5757,7 +5813,8 @@ def score_prompt(rec: dict) -> dict:
     dims: dict[str, tuple[float, str]] = {}
     dims["opening_authority"] = score_opening(p)
     dims["length_fit"] = score_length(p)
-    dims["slop_free"] = score_slop(p)
+    flags = lexical_flags(p)
+    dims["slop_free"] = _score_lexical_flags(flags)
     dims["coverage"] = score_coverage(p, mode)
     dims["structure"] = score_structure(p)
     ref = score_refs(p, mode)
@@ -5767,12 +5824,25 @@ def score_prompt(rec: dict) -> dict:
     dims["coherence"] = score_coherence(p)
     dims["repetition"] = score_repetition(p)
     overall = statistics.mean(v[0] for v in dims.values())
+    previous_gate_dims = [name for name in dims if name != "slop_free"]
+    gate_dims = [name for name in dims if name not in ADVISORY_DIMENSIONS]
+    gate_overall = statistics.mean(dims[name][0] for name in gate_dims)
     return {
         "id": rec["id"], "arm": rec["arm"], "mode": mode, "brief": brief,
         "words": len(words(p)),
         "dims": {k: {"score": round(v[0], 2), "note": v[1]} for k, v in dims.items()},
         "overall": round(overall, 3),
+        "gate_overall": round(gate_overall, 3),
+        "gate_version": GATE_VERSION,
+        "gate_dimensions": gate_dims,
+        "previous_gate": {
+            "version": "architecture-v2-nonlexical",
+            "dimensions": previous_gate_dims,
+            "overall": round(statistics.mean(dims[name][0] for name in previous_gate_dims), 3),
+        },
         "ref_note": ref[1],
+        "lexical_review": flags,
+        "length_review": length_review(p),
     }
 
 
@@ -5781,10 +5851,10 @@ def case_floor_findings(results: list[dict], arm: str = "skill_formula") -> list
     for result in results:
         if result["arm"] != arm:
             continue
-        if result["overall"] < 3.0:
-            findings.append(f"{result['id']}: overall={result['overall']:.2f} (<3.00)")
+        if result["gate_overall"] < 3.0:
+            findings.append(f"{result['id']}: gate_overall={result['gate_overall']:.2f} (<3.00)")
         for dimension, value in result["dims"].items():
-            if value["score"] < 3.0:
+            if dimension not in ADVISORY_DIMENSIONS and value["score"] < 3.0:
                 findings.append(
                     f"{result['id']}: {dimension}={value['score']:.2f} (<3.00) - "
                     f"{value['note']}"
@@ -5797,7 +5867,7 @@ def arm_gate_findings(records: list[dict], results: list[dict], arm: str) -> lis
     if not arm_results:
         return [f"no {arm} arm in this corpus"]
     findings = case_floor_findings(results, arm)
-    average = statistics.mean(result["overall"] for result in arm_results)
+    average = statistics.mean(result["gate_overall"] for result in arm_results)
     if average < 3.5:
         findings.append(f"{arm}: arm average={average:.2f} (<3.50)")
     if arm == "skill_formula":
@@ -5813,7 +5883,8 @@ def main() -> int:
         "--strict", action="store_true",
         help=(
             "exit non-zero if any skill_formula case/dimension is below 3, the arm "
-            "average is below 3.5, or materially different briefs reuse a prompt"
+            "average is below 3.5, or materially different briefs reuse a prompt "
+            "(v3 excludes advisory lexical flags and fixed length bands)"
         ),
     )
     args = parser.parse_args()
@@ -5838,18 +5909,34 @@ def main() -> int:
 
     dim_names = DIM_NAMES
     print(f"Corpus: {len(results)} prompts across {len(arms)} arms\n")
-    header = f"{'arm':<22}{'n':>4}{'overall':>9}" + "".join(f"{d[:11]:>13}" for d in dim_names)
+    header = f"{'arm':<22}{'n':>4}{'gate_v3':>9}{'prior_v2':>9}{'legacy':>9}" + "".join(
+        f"{('lexical_v1' if d == 'slop_free' else d[:11]):>13}" for d in dim_names
+    )
     print(header)
     print("-" * len(header))
-    for arm in sorted(arms, key=lambda a: -statistics.mean(x["overall"] for x in arms[a])):
+    for arm in sorted(arms, key=lambda a: -statistics.mean(x["gate_overall"] for x in arms[a])):
         rs = arms[arm]
-        row = f"{arm:<22}{len(rs):>4}{statistics.mean(x['overall'] for x in rs):>9.2f}"
+        row = (f"{arm:<22}{len(rs):>4}{statistics.mean(x['gate_overall'] for x in rs):>9.2f}"
+               f"{statistics.mean(x['previous_gate']['overall'] for x in rs):>9.2f}"
+               f"{statistics.mean(x['overall'] for x in rs):>9.2f}")
         for d in dim_names:
             vals = [x["dims"][d]["score"] for x in rs if d in x["dims"]]
             row += f"{statistics.mean(vals):>13.2f}" if vals else f"{'-':>13}"
         print(diagnostic_text(row))
 
-    print("\nRelease gate (every case and applicable dimension >= 3; arm average >= 3.5;")
+    print(
+        "\nlexical_v1 = slop_free in JSON: unchanged legacy keyword score, "
+        "including its first-25-word penalty, now advisory. Context is unassessed; "
+        "neither matches nor absence of matches judge creative quality. "
+        "Do not remove style, dialogue or delivery requirements merely to pass."
+    )
+    print(
+        "\nlength_fit retains historical word-band scores and labels, now advisory. "
+        "'Under-specified' and 'over budget' are legacy labels, not contextual findings. "
+        "Do not pad a complete brief or cut required dialogue merely to pass. "
+        "Check user limits, current operation limits and dialogue timing separately."
+    )
+    print(f"\nRelease gate {GATE_VERSION} (every case and blocking dimension >= 3; arm average >= 3.5;")
     print("no cross-case duplicate/near-duplicate prompts for materially different briefs)")
     gate_findings = {
         arm: arm_gate_findings(corpus, results, arm)
@@ -5857,17 +5944,17 @@ def main() -> int:
     }
     for arm in sorted(arms):
         rs = arms[arm]
-        avg = statistics.mean(x["overall"] for x in rs)
+        avg = statistics.mean(x["gate_overall"] for x in rs)
         findings = gate_findings[arm]
         verdict = "PASS" if not findings else "FAIL"
         suffix = f"  findings={len(findings)}" if findings else ""
         print(diagnostic_text(f"  {arm:<22} avg={avg:.2f}  {verdict}{suffix}"))
 
-    print("\nPer-mode overall (skill_formula arm)")
+    print("\nPer-mode gate_v3 overall (skill_formula arm)")
     modes: dict[str, list[float]] = {}
     for r in results:
         if r["arm"] == "skill_formula":
-            modes.setdefault(r["mode"], []).append(r["overall"])
+            modes.setdefault(r["mode"], []).append(r["gate_overall"])
     for m in sorted(modes, key=lambda m: statistics.mean(modes[m])):
         print(
             diagnostic_text(
@@ -5876,13 +5963,13 @@ def main() -> int:
             )
         )
 
-    worst = sorted((r for r in results if r["arm"] == "skill_formula"), key=lambda r: r["overall"])[:8]
-    print("\nWeakest skill-formula prompts")
+    worst = sorted((r for r in results if r["arm"] == "skill_formula"), key=lambda r: r["gate_overall"])[:8]
+    print("\nWeakest skill-formula prompts by gate_v3")
     for r in worst:
-        bad = [f"{k}={v['score']} ({v['note']})" for k, v in r["dims"].items() if v["score"] < 3]
+        bad = [f"{k}={v['score']} ({v['note']})" for k, v in r["dims"].items() if k not in ADVISORY_DIMENSIONS and v["score"] < 3]
         print(
             diagnostic_text(
-                f"  {r['id']:<8} {r['overall']:.2f}  "
+                f"  {r['id']:<8} {r['gate_overall']:.2f}  "
                 f"{r['brief'][:44]:<44} {'; '.join(bad)[:90]}"
             )
         )
@@ -5899,8 +5986,8 @@ def main() -> int:
             print(f"\n{BOUNDARY}")
             return 1
         doctrine = [r for r in results if r["arm"] == "skill_formula"]
-        avg = statistics.mean(r["overall"] for r in doctrine)
-        print(f"\nskill_formula holds the release bar (avg={avg:.2f}, no dimension below 3).")
+        avg = statistics.mean(r["gate_overall"] for r in doctrine)
+        print(f"\nskill_formula holds the release bar (avg={avg:.2f}, no blocking dimension below 3).")
     print(f"\n{BOUNDARY}")
     return 0
 
